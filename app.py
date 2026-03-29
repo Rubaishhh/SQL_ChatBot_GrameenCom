@@ -153,9 +153,67 @@ html, body, [class*="css"] { font-family: 'Syne', sans-serif; }
     font-size: 10px; color: #3d3580;
 }
 
-/* Streamlit dataframe */
-[data-testid="stDataFrame"] { border: 1px solid #ddd6cc !important; border-radius: 8px; }
-[data-testid="stDataFrame"] * { color: #1a1714 !important; }
+/* Streamlit dataframe - FORCE WHITE BACKGROUND */
+[data-testid="stDataFrame"] { 
+    border: 1px solid #ddd6cc !important; 
+    border-radius: 8px !important;
+    background: white !important;
+}
+
+/* All dataframe elements background */
+[data-testid="stDataFrame"] * {
+    background: white !important;
+    color: #1a1714 !important;
+}
+
+/* Dataframe cells text - EXPLICIT */
+[data-testid="stDataFrame"] tbody td {
+    color: #1a1714 !important;
+    background: white !important;
+    border-color: #e5e7eb !important;
+}
+
+[data-testid="stDataFrame"] tbody tr {
+    background: white !important;
+}
+
+[data-testid="stDataFrame"] tbody tr:hover {
+    background: #f9fafb !important;
+}
+
+/* Header cells - light background */
+[data-testid="stDataFrame"] thead {
+    background: #f3f4f6 !important;
+}
+
+[data-testid="stDataFrame"] thead th {
+    background: #f3f4f6 !important;
+    color: #1a1714 !important;
+    border-color: #e5e7eb !important;
+}
+
+/* Table container */
+[data-testid="stDataFrame"] > div {
+    background: white !important;
+}
+
+/* Arrow table wrapper */
+[data-testid="stArrowTable"] {
+    background: white !important;
+}
+
+/* Streamlit table specific */
+.stDataFrame {
+    background: white !important;
+}
+
+/* Table hover menu/popover visibility */
+[role="tooltip"],
+[role="menu"] {
+    background: #fffdf9 !important;
+    color: #1a1714 !important;
+    border: 1px solid #ddd6cc !important;
+}
 
 /* Chat scroll container */
 [data-testid="stVerticalBlockBorderWrapper"] {
@@ -478,20 +536,47 @@ def init_pipeline():
 
     # ── Domain keywords ───────────────────────────────────────────────────────
     DOMAIN_KEYWORDS = {
-        "loan":["LoanRegister","Loanee","LoanApproval"], "loanee":["Loanee","LoanRegister"],
-        "member":["Loanee","MemberAddressInfo"], "borrower":["Loanee","LoanRegister"],
-        "branch":["BranchCode","BranchStaff"], "staff":["BranchStaff","StaffDesignation"],
-        "employee":["BranchStaff","StaffDesignation"], "center":["Center"],
-        "savings":["SavingsBalance","SavingRegister"], "saving":["SavingsBalance","SavingRegister"],
-        "deposit":["DepNMDailyDeposit","DepNMDepositorRegister"],
-        "disburse":["DisburseHistory","DailyDisburse","LoanRegister"],
-        "disbursement":["DisburseHistory","DailyDisburse"],
-        "collection":["DailyLoanCollection"], "repaid":["UpdateLoan","LoanRegister"],
-        "outstanding":["LoanRegister"], "overdue":["LoanRegister"],
-        "interest":["InterestRate","LoanRegister"], "balance":["SavingsBalance"],
-        "closed":["UpdateLoan","LoanRegister"], "approval":["LoanApproval"],
-        "salary":["StaffMonthlySalary"], "share":["ShareRegister"],
-    }
+    "loan":          ["LoanRegister", "DailyDisburse", "LoanApproval"],
+    "loanee":        ["Loanee", "LoanRegister"],
+    "member":        ["Loanee", "Center"],
+    "borrower":      ["Loanee", "LoanRegister"],
+    "branch":        ["BranchCode", "Summary"],
+    "staff":         ["BranchStaff", "StaffPosition"],
+    "employee":      ["BranchStaff", "StaffMonthlySalary"],
+    "center":        ["Center", "CenterSummary"],
+    "savings":       ["AccCloseRegister", "WeeklySavingsMonitoring"],
+    "saving":        ["AccCloseRegister", "WeeklySavingsMonitoring"],
+    "gps":           ["AccCloseRegister", "GPSSuspendRemove"],
+    "deposit":       ["AccCloseRegister", "WeeklySavingsMonitoring"],
+    "disburse":      ["DailyDisburse", "LoanApproval"],
+    "disbursement":  ["DailyDisburse", "LoanApproval"],
+    "collection":    ["DailyLoanCollection", "SummaryRegister"],
+    "repaid":        ["DailyLoanCollection", "LoanRegister"],
+    "outstanding":   ["LoanRegister", "DailyLoanCollection"],
+    "overdue":       ["LoanRegister", "ContractibleLoan2"],
+    "overdue":       ["LoanRegister", "ContractibleLoan2", "BadDebt"],
+    "bad debt":      ["BadDebt", "ContractibleLoan2"],
+    "provision":     ["WeeklyProvisionTmp", "ProvisionRegisterStaffWise"],
+    "interest":      ["DailyLoanCollection", "LoanRegister", "ItemCode"],
+    "balance":       ["LoanRegister", "AccCloseRegister", "Summary"],
+    "closed":        ["UpdateLoan"],
+    "approval":      ["LoanApproval"],
+    "salary":        ["StaffMonthlySalary", "StaffPosition"],
+    "weekly":        ["WeeklyLoanMonitoring", "WeekNo"],
+    "week":          ["WeekNo", "WeeklyLoanMonitoring"],
+    "monthly":       ["SummaryRegister", "WeeklySavingsMonitoring"],
+    "cashbook":      ["Summary", "SummaryRegister"],
+    "summary":       ["Summary", "SummaryRegister"],
+    "installment":   ["DailyLoanCollection", "LoanRegister"],
+    "drop":          ["DailyLoanCollection", "Loanee"],
+    "reschedule":    ["ReSchedule", "RescheduleRegister"],
+    "holiday":       ["HolidayDeclaration", "HolidayLoanCollection"],
+    "share":         ["ShareRegister"],
+    "stipend":       ["StipendApproval", "StipendDisburse"],
+    "zone":          ["ZoneCode", "AreaCode"],
+    "area":          ["AreaCode", "BranchCode"],
+    "region":        ["Region", "ZoneCode"],
+}
 
     DB_DOMAIN_KEYWORDS = {
         "loan","loanee","borrower","member","branch","staff","employee","center",
@@ -584,51 +669,144 @@ def init_pipeline():
 
     # Seed verified queries
     _seeds = [
-        ("List all approved loans with loan amount and approval date",
-         "SELECT TOP 10 la.LoaneeNo, lr.PrincipalLoan AS LoanAmount, la.ApprovedDate\nFROM dbo.LoanApproval AS la\nINNER JOIN dbo.LoanRegister AS lr ON la.LoaneeNo = lr.LoaneeNo AND ISNULL(la.ItemCode,'') = ISNULL(lr.ItemCode,'')\nWHERE la.ApprovedDate IS NOT NULL ORDER BY la.ApprovedDate DESC;"),
-        ("Show loanee names and their branch names",
-         "SELECT TOP 10 l.LoaneeNo, l.LoaneeName, b.BranchName\nFROM dbo.Loanee AS l\nINNER JOIN dbo.BranchCode AS b ON l.BranchCode = b.BranchCode\nORDER BY l.LoaneeNo;"),
-        ("Show top 10 loanees based on highest loan amount",
-         "SELECT TOP 10 l.LoaneeNo, l.LoaneeName, SUM(lr.PrincipalLoan) AS TotalLoanAmount\nFROM dbo.Loanee AS l\nINNER JOIN dbo.LoanRegister AS lr ON l.LoaneeNo = lr.LoaneeNo\nGROUP BY l.LoaneeNo, l.LoaneeName ORDER BY TotalLoanAmount DESC;"),
-        ("Show loanees with overdue loan amount",
-         "SELECT TOP 100 l.LoaneeNo, l.LoaneeName, lr.PrincipalLoan, lr.DueLoanInstallment, lr.DueInterestInstallment\nFROM dbo.Loanee AS l\nINNER JOIN dbo.LoanRegister AS lr ON l.LoaneeNo = lr.LoaneeNo\nWHERE (ISNULL(lr.DueLoanInstallment,0) > 0 OR ISNULL(lr.DueInterestInstallment,0) > 0)\nORDER BY lr.InstallmentDate DESC;"),
-        ("Show closed loans",
-         "SELECT TOP 10 u.LoaneeNo, l.LoaneeName, u.PrincipalLoan, u.LoanRepaid, u.Status\nFROM dbo.UpdateLoan AS u\nLEFT JOIN dbo.Loanee AS l ON u.LoaneeNo = l.LoaneeNo\nWHERE LTRIM(RTRIM(ISNULL(u.Status,''))) = 'R' OR ISNULL(u.LoanRepaid,0) >= ISNULL(u.PrincipalLoan,0)\nORDER BY u.DisburseDate DESC;"),
-        ("Show outstanding loan with member details",
-         "SELECT TOP 10 l.LoaneeNo, l.LoaneeName, lr.PrincipalLoan, lr.DueLoanInstallment + lr.DueInterestInstallment AS OutstandingLoan\nFROM dbo.Loanee l\nJOIN dbo.LoanRegister lr ON l.LoaneeNo = lr.LoaneeNo\nWHERE ISNULL(lr.DueLoanInstallment,0) + ISNULL(lr.DueInterestInstallment,0) > 0\nORDER BY OutstandingLoan DESC;"),
-    ]
+    ("List all approved loans with loan amount and approval date",
+     "SELECT TOP 20 la.LoaneeNo, la.ItemCode, ic.ItemName, la.AppliedAmt, la.ApprovedDate, la.DisbursedDate\nFROM dbo.LoanApproval la\nLEFT JOIN dbo.ItemCode ic ON la.ItemCode = ic.ItemCode\nWHERE la.ApprovedDate IS NOT NULL\nORDER BY la.ApprovedDate DESC;"),
+
+    ("Show loanee names and their branch names",
+     "SELECT TOP 20 l.LoaneeNo, l.LoaneeName, l.BranchCode, b.BranchName, l.CenterCode\nFROM dbo.Loanee l\nINNER JOIN dbo.BranchCode b ON l.BranchCode = b.BranchCode\nWHERE l.ActiveOrDrop = 'A'\nORDER BY l.BranchCode, l.LoaneeNo;"),
+
+    ("Show top 10 loanees by highest loan amount",
+     "SELECT TOP 10 dd.LoaneeNo, l.LoaneeName, dd.BranchCode, SUM(dd.PrincipalLoan) AS TotalDisbursed\nFROM dbo.DailyDisburse dd\nINNER JOIN dbo.Loanee l ON dd.LoaneeNo = l.LoaneeNo AND dd.BranchCode = l.BranchCode\nGROUP BY dd.LoaneeNo, l.LoaneeName, dd.BranchCode\nORDER BY TotalDisbursed DESC;"),
+
+    ("Show loanees with overdue installments",
+     "SELECT TOP 50 lr.LoaneeNo, l.LoaneeName, lr.BranchCode, lr.ItemCode,\n       ISNULL(lr.DueLoanInstallment,0) AS OverdueLoan,\n       ISNULL(lr.DueInterestInstallment,0) AS OverdueInterest,\n       ISNULL(lr.DueLoanInstallment,0) + ISNULL(lr.DueInterestInstallment,0) AS TotalOverdue\nFROM dbo.LoanRegister lr\nINNER JOIN dbo.Loanee l ON lr.LoaneeNo = l.LoaneeNo AND lr.BranchCode = l.BranchCode\nWHERE ISNULL(lr.DueLoanInstallment,0) + ISNULL(lr.DueInterestInstallment,0) > 0\nORDER BY TotalOverdue DESC;"),
+
+    ("Show closed or fully repaid loans",
+     "SELECT TOP 20 u.LoaneeNo, l.LoaneeName, u.ItemCode, u.PrincipalLoan, u.LoanRepaid, u.DisburseDate\nFROM dbo.UpdateLoan u\nLEFT JOIN dbo.Loanee l ON u.LoaneeNo = l.LoaneeNo AND u.BranchCode = l.BranchCode\nWHERE LTRIM(RTRIM(ISNULL(u.Status,''))) = 'R' OR ISNULL(u.LoanRepaid,0) >= ISNULL(u.PrincipalLoan,0)\nORDER BY u.DisburseDate DESC;"),
+
+    ("Show outstanding loan balance per loanee",
+     "SELECT TOP 20 lr.LoaneeNo, l.LoaneeName, lr.BranchCode, lr.ItemCode,\n       ISNULL(lr.PrincipalLoan,0) AS PrincipalLoan,\n       ISNULL(lr.LoanRepaid,0) AS TotalRepaid,\n       ISNULL(lr.PrincipalLoan,0) - ISNULL(lr.LoanRepaid,0) AS OutstandingPrincipal\nFROM dbo.LoanRegister lr\nINNER JOIN dbo.Loanee l ON lr.LoaneeNo = l.LoaneeNo\nWHERE ISNULL(lr.PrincipalLoan,0) - ISNULL(lr.LoanRepaid,0) > 0\nORDER BY OutstandingPrincipal DESC;"),
+
+    ("Total loan disbursement per branch",
+     "SELECT b.BranchCode, b.BranchName, COUNT(DISTINCT dd.LoaneeNo) AS TotalLoanees,\n       SUM(ISNULL(dd.PrincipalLoan,0)) AS TotalDisbursed\nFROM dbo.DailyDisburse dd\nINNER JOIN dbo.BranchCode b ON dd.BranchCode = b.BranchCode\nGROUP BY b.BranchCode, b.BranchName\nORDER BY TotalDisbursed DESC;"),
+
+    ("Weekly loan collection summary for current week",
+     "SELECT dlc.BranchCode, b.BranchName,\n       SUM(ISNULL(dlc.LoanRepaid,0)) AS TotalPrincipalCollected,\n       SUM(ISNULL(dlc.CurInterestPaid,0)) AS TotalCurrentInterest,\n       SUM(ISNULL(dlc.PreInterestPaid,0)) AS TotalArrearInterest,\n       COUNT(CASE WHEN ISNULL(dlc.DropWeek,0) = 0 THEN 1 END) AS RegularLoanees,\n       COUNT(CASE WHEN ISNULL(dlc.DropWeek,0) > 0 THEN 1 END) AS DropLoanees\nFROM dbo.DailyLoanCollection dlc\nINNER JOIN dbo.BranchCode b ON dlc.BranchCode = b.BranchCode\nWHERE CAST(dlc.InstallmentDate AS DATE) = CAST(GETDATE() AS DATE)\nGROUP BY dlc.BranchCode, b.BranchName\nORDER BY TotalPrincipalCollected DESC;"),
+
+    ("Loan recovery rate per branch",
+     "SELECT b.BranchCode, b.BranchName,\n       SUM(ISNULL(lr.PrincipalLoan,0)) AS TotalDisbursed,\n       SUM(ISNULL(lr.LoanRepaid,0)) AS TotalRepaid,\n       CAST(SUM(ISNULL(lr.LoanRepaid,0)) * 100.0 / NULLIF(SUM(ISNULL(lr.PrincipalLoan,0)),0) AS DECIMAL(5,2)) AS RecoveryRate\nFROM dbo.LoanRegister lr\nINNER JOIN dbo.BranchCode b ON lr.BranchCode = b.BranchCode\nGROUP BY b.BranchCode, b.BranchName\nORDER BY RecoveryRate DESC;"),
+]
     for q, s in _seeds:
         save_verified_query(q, s)
 
     # ── DATABASE OVERVIEW ─────────────────────────────────────────────────────
     DATABASE_OVERVIEW = """
-DATABASE: gBanker — Microfinance Banking System
+DATABASE: gBanker — Microfinance Banking System (MS SQL Server)
 
-CORE TABLES:
-- Loanee: Member master. PK=LoaneeNo. Key cols: LoaneeName, BranchCode, CenterCode, LoaneeDropDate, NationalID, MobileNo, Gender
-- LoanRegister: Loan records. Key cols: LoaneeNo, ItemCode, PrincipalLoan, DueLoanInstallment, DueInterestInstallment, InstallmentDate, BranchCode
-- LoanApproval: Loan approvals. Key cols: LoaneeNo, ItemCode, ApprovedDate, AppliedAmt, LoanDisbursed, DisbursedDate
-- UpdateLoan: Closed/repaid loans. Key cols: LoaneeNo, ItemCode, PrincipalLoan, LoanRepaid, Status, DisburseDate
-- BranchCode: Branch master. PK=BranchCode. Key col: BranchName
-- BranchStaff: Staff. Key cols: StaffName, StaffID, BranchCode, Designation
-- SavingsBalance: Member savings. Key cols: LoaneeNo, BranchCode, Balance, ItemCode
-- SavingRegister: Savings transactions. Key cols: LoaneeNo, ItemCode, BranchCode, Balance
-- Center: PK=CenterCode. Key cols: CenterName, BranchCode
-- ItemCode: PK=ItemCode. Key col: ItemName
+== ORGANIZATIONAL HIERARCHY ==
+Region → Zone → Area → Branch → Center → Loanee (member)
+Join chain: ZoneCode.RegionCode, AreaCode.ZoneCode, BranchCode.AreaCode, Center.BranchCode, Loanee.CenterCode+BranchCode
 
-KEY JOIN RULES:
-- Loanee ↔ LoanRegister: ON LoaneeNo
-- LoanRegister ↔ LoanApproval: ON LoaneeNo AND ItemCode
-- Any table ↔ BranchCode: ON BranchCode
-- UpdateLoan ↔ Loanee: ON LoaneeNo
+== CRITICAL FIELD MEANINGS (do not guess these) ==
+- LoanTerm       : installment sequence number (1st, 2nd... nth payment) — NOT loan duration
+- Duration       : total number of installments/weeks for the loan
+- WeekPassed     : number of installments elapsed since disbursement
+- DropWeek       : number of missed/skipped installments
+- gbYear         : GB fiscal year (NOT calendar year)
+- gbWeekNo       : GB week number within gbYear (NOT ISO week)
+- ActiveOrDrop   : 'A' = active member, 'D' = dropped member
+- TransType      : transaction type code ('TR'=transfer, 'RE'=regular)
+- PrincipalLoan  : total loan disbursed amount
+- LoanRepaid     : total principal repaid so far
+- LoanBalance    : outstanding principal = PrincipalLoan - LoanRepaid
+- CurInterest    : current week interest charged
+- PreInterest    : prior arrear interest (unpaid from previous weeks)
+- InterestClosingBalance : total accrued unpaid interest
+- Regular/Drop/Token : loanee payment status at weekly collection
 
-CRITICAL RULES:
-- Overdue = DueLoanInstallment + DueInterestInstallment (NOT OverDue column)
-- Closed loans → UpdateLoan ONLY. Status='R' OR LoanRepaid >= PrincipalLoan
-- Always dbo. prefix. Use TOP not LIMIT. ISNULL(col,0).
-- Time: weekly→DATEPART(week), monthly→MONTH()+YEAR(), daily→CAST(AS DATE)
-- Division: always NULLIF(denominator,0)
-- Multi-table joins: pre-aggregate in subqueries/CTEs first
+== LOAN PRODUCT CODES (ItemCode) ==
+- '01' = Basic Loan (BL)
+- '02' = Special Loan / BB Loan (SL/BB) 
+- '03' = Flexible Loan (FL)
+- '04' = House Loan (HL)
+- '05' = Emergency Loan (EL)
+- '06' = Livestock Loan
+- '07' = Bridge Loan
+(Always join ItemCode table to get ItemName when showing product names)
+
+== KEY CALCULATION RULES ==
+LoanBalance (outstanding principal)    = PrincipalLoan - LoanRepaid
+TotalOutstanding (principal+interest)  = LoanBalance + InterestClosingBalance  
+OverdueAmount                          = DueLoanInstallment + DueInterestInstallment
+InstallmentPaidRate (%)                = (PaidLoanee / TotalPayableLoanee) * 100
+LoanRecoveryRate (%)                   = (LoanRepaid / PrincipalLoan) * 100
+WeeklyInterestInstallment              = stored in DailyDisburse.InterestInstallment (flat rate on original principal)
+
+== CURRENT DATE / WEEK ==
+Current transaction date → ApplicationSettings.TransactionDate WHERE BranchCode = <branch>
+Current gbYear/gbWeekNo → WeekNo table: SELECT gbYear, gbWeekNo FROM WeekNo WHERE StartDate <= GETDATE() AND EndDate >= GETDATE()
+Previous week: gbWeekNo - 1 (handle gbWeekNo=1 edge case by going to prior gbYear)
+
+== PRIMARY TABLE GUIDE ==
+TOPIC                  → USE THIS TABLE (not others)
+---------------------------------------------------------------------------
+Member master info     → Loanee (ActiveOrDrop, BranchCode, CenterCode, Gender)
+Loan disbursements     → DailyDisburse (PrincipalLoan, DisburseDate, ItemCode, Duration)
+Weekly loan collection → DailyLoanCollection (LoanRepaid, CurInterestPaid, PreInterestPaid, DueLoanInstallment, DropWeek)
+Loan balance snapshot  → LoanRegister (PrincipalLoan, DueLoanInstallment, DueInterestInstallment, InstallmentDate)
+Loan approvals         → LoanApproval (ApprovedDate, AppliedAmt, LoanDisbursed)
+Closed/fully repaid    → UpdateLoan (Status='R' OR LoanRepaid >= PrincipalLoan)
+Branch daily cashbook  → Summary / SummaryRegister (OpeningBalance, LoanDisburse, LoanRepaid, SavingsDeposit, ClosingBalance)
+GPS/savings accounts   → AccCloseRegister (PersonalSavings, BankInterest, Penalty, MaturedDate, SavingStatus)
+Weekly savings         → WeeklySavingsMonitoring (PreviousWeekSavingsBalance, CurrentWeekSavingsBalance)
+Weekly loan KPIs       → WeeklyLoanMonitoring (gbYear, gbWeekNo, BranchCode, ItemCode)
+Provision/loan loss    → WeeklyProvisionTmp / ProvisionRegisterStaffWise
+Bad debt               → BadDebt, ContractibleLoan2 (BadDebtLoan, WeekPassed, Duration)
+Overdue classification → ContractibleLoan2 (DueCause, BadDebtLoan, MarkLoan, ExcessInterest)
+Loan rescheduling      → ReSchedule / RescheduleRegister (NewLoanIns, NewDuration, ReScheduleDate)
+Week number calendar   → WeekNo (gbYear, gbWeekNo, StartDate, EndDate)
+Branch master          → BranchCode (BranchName, AreaCode, ZoneCode)
+Center master          → Center (CenterName, BranchCode, CollectionDay, StaffID)
+Loan products          → ItemCode (ItemName, InterestRate, Duration1Year, Duration2Year)
+Staff                  → BranchStaff (StaffName, StaffID, BranchCode, Designation)
+HR Salary              → StaffMonthlySalary, StaffPosition
+Stipends               → StipendApproval, StipendDisburse
+
+== KEY JOIN RULES ==
+Loanee ↔ LoanRegister          : ON l.LoaneeNo = lr.LoaneeNo AND l.BranchCode = lr.BranchCode
+Loanee ↔ DailyLoanCollection   : ON LoaneeNo AND BranchCode AND CenterCode AND ItemCode
+LoanRegister ↔ LoanApproval    : ON LoaneeNo AND ItemCode
+Any table ↔ BranchCode         : ON BranchCode
+Any table ↔ ItemCode           : ON ItemCode
+Any table ↔ Center             : ON BranchCode AND CenterCode
+Summary ↔ BranchCode           : ON BranchCode (Summary = branch-level daily snapshot)
+WeekNo ↔ anything              : ON gbYear AND gbWeekNo
+
+== OVERDUE / BAD DEBT CLASSIFICATION ==
+DropWeek 1-4   = Watch (performing but at risk)
+DropWeek 5-12  = Substandard
+DropWeek 13-24 = Doubtful  
+DropWeek 25-52 = Bad / Loss
+DropWeek > 52  = Write-off candidate
+(These thresholds drive ProvisionCode assignment)
+
+== SAVINGS ACCOUNT RULES ==
+SavingStatus codes: 'AC'=Active, 'CL'=Closed, 'SU'=Suspended, 'MA'=Matured
+AccClosed: 'Y'=closed, 'N'=open
+GPS suspension: check BranchCode.IsGPSSuspensionActive = 1
+
+== STRICT SQL RULES ==
+- Always use dbo. prefix
+- Use TOP N, never LIMIT
+- Wrap all nullable numerics: ISNULL(col, 0)
+- Division always: col / NULLIF(denominator, 0)
+- Date comparisons: CAST(col AS DATE) = CAST(GETDATE() AS DATE)
+- Weekly filter: JOIN WeekNo wn ON wn.gbYear = t.gbYear AND wn.gbWeekNo = t.gbWeekNo
+- For branch-wise totals: always GROUP BY BranchCode, get BranchName via JOIN BranchCode
+- NEVER use rpt*, wp*, tmp* tables as primary source — they are pre-aggregated report caches
+- For multi-row aggregations, always pre-aggregate in CTE or subquery before joining
+- When question mentions "current week": use MAX(gbWeekNo) from WeekNo WHERE EndDate <= GETDATE()
+- When question mentions "this month": use MONTH(InstallmentDate) = MONTH(GETDATE()) AND YEAR(...)
 """
 
     # ── SQL prompt ────────────────────────────────────────────────────────────
@@ -654,6 +832,53 @@ PLAN:
 }}
 SQL:
 <raw SQL query, no markdown, no backticks>
+
+== MFI BUSINESS LOGIC — FOLLOW EXACTLY ==
+
+OUTSTANDING BALANCE (principal only):
+  PrincipalLoan - LoanRepaid  [from LoanRegister or DailyDisburse + DailyLoanCollection]
+
+OVERDUE AMOUNT (installment arrears):
+  DueLoanInstallment + DueInterestInstallment  [from LoanRegister]
+
+TOTAL OUTSTANDING (principal + interest):
+  (PrincipalLoan - LoanRepaid) + InterestClosingBalance
+
+LOAN RECOVERY RATE:
+  SUM(LoanRepaid) * 100.0 / NULLIF(SUM(PrincipalLoan), 0)
+
+INSTALLMENT PAID RATE (weekly KPI):
+  COUNT(regular loanees) * 100.0 / NULLIF(COUNT(payable loanees), 0)
+  A loanee is "regular" if DropWeek = 0 in DailyLoanCollection for that week.
+
+INTEREST INCOME (weekly):
+  SUM(CurInterestPaid) + SUM(PreInterestPaid)  [from DailyLoanCollection]
+
+GPS SAVINGS BALANCE:
+  Use AccCloseRegister.Balance or PersonalSavings
+  Filter: AccClosed = 'N' AND SavingStatus = 'AC'
+
+CURRENT WEEK DATA:
+  Join WeekNo ON gbYear+gbWeekNo WHERE EndDate <= GETDATE() and take MAX(gbWeekNo)
+  OR filter DailyLoanCollection by InstallmentDate in current week
+
+DROPPED MEMBER count:
+  SELECT COUNT(*) FROM Loanee WHERE ActiveOrDrop = 'D'
+
+ACTIVE MEMBER count:
+  SELECT COUNT(*) FROM Loanee WHERE ActiveOrDrop = 'A'
+
+LOAN PRODUCT FILTER:
+  Always JOIN ItemCode ic ON t.ItemCode = ic.ItemCode to show ItemName
+
+BRANCH-WISE TOTALS:
+  Always GROUP BY BranchCode, JOIN BranchCode b ON t.BranchCode = b.BranchCode to show BranchName
+
+NEVER confuse:
+  - LoanTerm (installment number) with Duration (total installments)
+  - WeekPassed (elapsed) with DropWeek (missed)
+  - DueLoanInstallment (overdue) with LoanBalance (outstanding)
+  - gbWeekNo (GB fiscal week) with DATEPART(week,...) (calendar week)
 
 {database_overview}
 
@@ -1164,9 +1389,8 @@ with col_sql:
 -- after your first query</div>
 """, unsafe_allow_html=True)
     else:
-        st.code(sql, language="sql")
-        st.button("📋 Copy SQL", on_click=lambda: None, key="copy_sql_btn",
-                  help="Use the copy icon in the top-right of the code block above")
+        # Display SQL with syntax highlighting
+        st.code(sql, language="sql", line_numbers=True)
 
     # Plan
     if plan:

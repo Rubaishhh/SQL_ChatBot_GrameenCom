@@ -1,11 +1,11 @@
 [
   {
     "question": "List all approved loans with loan amount and approval date",
-    "sql": "SELECT TOP 10 la.LoaneeNo, lr.PrincipalLoan AS LoanAmount, la.ApprovedDate\nFROM dbo.LoanApproval AS la\nINNER JOIN dbo.LoanRegister AS lr ON la.LoaneeNo = lr.LoaneeNo AND ISNULL(la.ItemCode,'') = ISNULL(lr.ItemCode,'')\nWHERE la.ApprovedDate IS NOT NULL ORDER BY la.ApprovedDate DESC;"
+    "sql": "SELECT TOP 20 la.LoaneeNo, la.ItemCode, ic.ItemName, la.AppliedAmt, la.ApprovedDate, la.DisbursedDate\nFROM dbo.LoanApproval la\nLEFT JOIN dbo.ItemCode ic ON la.ItemCode = ic.ItemCode\nWHERE la.ApprovedDate IS NOT NULL\nORDER BY la.ApprovedDate DESC;"
   },
   {
     "question": "Show loanee names and their branch names",
-    "sql": "SELECT TOP 10 l.LoaneeNo, l.LoaneeName, b.BranchName\nFROM dbo.Loanee AS l\nINNER JOIN dbo.BranchCode AS b ON l.BranchCode = b.BranchCode\nORDER BY l.LoaneeNo;"
+    "sql": "SELECT TOP 20 l.LoaneeNo, l.LoaneeName, l.BranchCode, b.BranchName, l.CenterCode\nFROM dbo.Loanee l\nINNER JOIN dbo.BranchCode b ON l.BranchCode = b.BranchCode\nWHERE l.ActiveOrDrop = 'A'\nORDER BY l.BranchCode, l.LoaneeNo;"
   },
   {
     "question": "Show top 10 loanees based on highest loan amount",
@@ -26,5 +26,37 @@
   {
     "question": "SELECT      l.LoaneeNo,     l.LoaneeName,     SUM(ISNULL(lr.DueLoanInstallment,0) +          ISNULL(lr.DueInterestInstallment,0)) AS TotalDue FROM dbo.Loanee l JOIN dbo.LoanRegister lr      ON l.LoaneeNo = lr.LoaneeNo GROUP BY      l.LoaneeNo, l.LoaneeName HAVING      SUM(ISNULL(lr.DueLoanInstallment,0) +          ISNULL(lr.DueInterestInstallment,0)) > 0 ORDER BY TotalDue DESC;",
     "sql": "SELECT TOP 100 dbo.Loanee.LoaneeNo, dbo.Loanee.LoaneeName, dbo.LoanRegister.PrincipalLoan, dbo.LoanRegister.DueLoanInstallment, dbo.LoanRegister.DueInterestInstallment\nFROM dbo.Loanee\nINNER JOIN dbo.LoanRegister ON dbo.Loanee.LoaneeNo = dbo.LoanRegister.LoaneeNo\nWHERE (ISNULL(dbo.LoanRegister.DueLoanInstallment, 0) > 0 OR ISNULL(dbo.LoanRegister.DueInterestInstallment, 0) > 0)\nORDER BY dbo.LoanRegister.InstallmentDate DESC"
+  },
+  {
+    "question": "dad",
+    "sql": "SELECT TOP 100 dbo.Loanee.LoaneeNo, dbo.Loanee.LoaneeName FROM dbo.Loanee;"
+  },
+  {
+    "question": "Show top 10 loanees by highest loan amount",
+    "sql": "SELECT TOP 10 dd.LoaneeNo, l.LoaneeName, dd.BranchCode, SUM(dd.PrincipalLoan) AS TotalDisbursed\nFROM dbo.DailyDisburse dd\nINNER JOIN dbo.Loanee l ON dd.LoaneeNo = l.LoaneeNo AND dd.BranchCode = l.BranchCode\nGROUP BY dd.LoaneeNo, l.LoaneeName, dd.BranchCode\nORDER BY TotalDisbursed DESC;"
+  },
+  {
+    "question": "Show loanees with overdue installments",
+    "sql": "SELECT TOP 50 lr.LoaneeNo, l.LoaneeName, lr.BranchCode, lr.ItemCode,\n       ISNULL(lr.DueLoanInstallment,0) AS OverdueLoan,\n       ISNULL(lr.DueInterestInstallment,0) AS OverdueInterest,\n       ISNULL(lr.DueLoanInstallment,0) + ISNULL(lr.DueInterestInstallment,0) AS TotalOverdue\nFROM dbo.LoanRegister lr\nINNER JOIN dbo.Loanee l ON lr.LoaneeNo = l.LoaneeNo AND lr.BranchCode = l.BranchCode\nWHERE ISNULL(lr.DueLoanInstallment,0) + ISNULL(lr.DueInterestInstallment,0) > 0\nORDER BY TotalOverdue DESC;"
+  },
+  {
+    "question": "Show closed or fully repaid loans",
+    "sql": "SELECT TOP 20 u.LoaneeNo, l.LoaneeName, u.ItemCode, u.PrincipalLoan, u.LoanRepaid, u.DisburseDate\nFROM dbo.UpdateLoan u\nLEFT JOIN dbo.Loanee l ON u.LoaneeNo = l.LoaneeNo AND u.BranchCode = l.BranchCode\nWHERE LTRIM(RTRIM(ISNULL(u.Status,''))) = 'R' OR ISNULL(u.LoanRepaid,0) >= ISNULL(u.PrincipalLoan,0)\nORDER BY u.DisburseDate DESC;"
+  },
+  {
+    "question": "Show outstanding loan balance per loanee",
+    "sql": "SELECT TOP 20 lr.LoaneeNo, l.LoaneeName, lr.BranchCode, lr.ItemCode,\n       ISNULL(lr.PrincipalLoan,0) AS PrincipalLoan,\n       ISNULL(lr.LoanRepaid,0) AS TotalRepaid,\n       ISNULL(lr.PrincipalLoan,0) - ISNULL(lr.LoanRepaid,0) AS OutstandingPrincipal\nFROM dbo.LoanRegister lr\nINNER JOIN dbo.Loanee l ON lr.LoaneeNo = l.LoaneeNo\nWHERE ISNULL(lr.PrincipalLoan,0) - ISNULL(lr.LoanRepaid,0) > 0\nORDER BY OutstandingPrincipal DESC;"
+  },
+  {
+    "question": "Total loan disbursement per branch",
+    "sql": "SELECT b.BranchCode, b.BranchName, COUNT(DISTINCT dd.LoaneeNo) AS TotalLoanees,\n       SUM(ISNULL(dd.PrincipalLoan,0)) AS TotalDisbursed\nFROM dbo.DailyDisburse dd\nINNER JOIN dbo.BranchCode b ON dd.BranchCode = b.BranchCode\nGROUP BY b.BranchCode, b.BranchName\nORDER BY TotalDisbursed DESC;"
+  },
+  {
+    "question": "Weekly loan collection summary for current week",
+    "sql": "SELECT dlc.BranchCode, b.BranchName,\n       SUM(ISNULL(dlc.LoanRepaid,0)) AS TotalPrincipalCollected,\n       SUM(ISNULL(dlc.CurInterestPaid,0)) AS TotalCurrentInterest,\n       SUM(ISNULL(dlc.PreInterestPaid,0)) AS TotalArrearInterest,\n       COUNT(CASE WHEN ISNULL(dlc.DropWeek,0) = 0 THEN 1 END) AS RegularLoanees,\n       COUNT(CASE WHEN ISNULL(dlc.DropWeek,0) > 0 THEN 1 END) AS DropLoanees\nFROM dbo.DailyLoanCollection dlc\nINNER JOIN dbo.BranchCode b ON dlc.BranchCode = b.BranchCode\nWHERE CAST(dlc.InstallmentDate AS DATE) = CAST(GETDATE() AS DATE)\nGROUP BY dlc.BranchCode, b.BranchName\nORDER BY TotalPrincipalCollected DESC;"
+  },
+  {
+    "question": "Loan recovery rate per branch",
+    "sql": "SELECT b.BranchCode, b.BranchName,\n       SUM(ISNULL(lr.PrincipalLoan,0)) AS TotalDisbursed,\n       SUM(ISNULL(lr.LoanRepaid,0)) AS TotalRepaid,\n       CAST(SUM(ISNULL(lr.LoanRepaid,0)) * 100.0 / NULLIF(SUM(ISNULL(lr.PrincipalLoan,0)),0) AS DECIMAL(5,2)) AS RecoveryRate\nFROM dbo.LoanRegister lr\nINNER JOIN dbo.BranchCode b ON lr.BranchCode = b.BranchCode\nGROUP BY b.BranchCode, b.BranchName\nORDER BY RecoveryRate DESC;"
   }
 ]
