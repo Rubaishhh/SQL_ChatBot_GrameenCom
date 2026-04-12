@@ -8,30 +8,6 @@
     "sql": "SELECT TOP 20 l.LoaneeNo, l.LoaneeName, l.BranchCode, b.BranchName, l.CenterCode\nFROM dbo.Loanee l\nINNER JOIN dbo.BranchCode b ON l.BranchCode = b.BranchCode\nWHERE l.ActiveOrDrop = 'A'\nORDER BY l.BranchCode, l.LoaneeNo;"
   },
   {
-    "question": "Show top 10 loanees based on highest loan amount",
-    "sql": "SELECT TOP 10 l.LoaneeNo, l.LoaneeName, SUM(lr.PrincipalLoan) AS TotalLoanAmount\nFROM dbo.Loanee AS l\nINNER JOIN dbo.LoanRegister AS lr ON l.LoaneeNo = lr.LoaneeNo\nGROUP BY l.LoaneeNo, l.LoaneeName ORDER BY TotalLoanAmount DESC;"
-  },
-  {
-    "question": "Show loanees with overdue loan amount",
-    "sql": "SELECT TOP 100 l.LoaneeNo, l.LoaneeName, lr.PrincipalLoan, lr.DueLoanInstallment, lr.DueInterestInstallment\nFROM dbo.Loanee AS l\nINNER JOIN dbo.LoanRegister AS lr ON l.LoaneeNo = lr.LoaneeNo\nWHERE (ISNULL(lr.DueLoanInstallment,0) > 0 OR ISNULL(lr.DueInterestInstallment,0) > 0)\nORDER BY lr.InstallmentDate DESC;"
-  },
-  {
-    "question": "Show closed loans",
-    "sql": "SELECT TOP 10 u.LoaneeNo, l.LoaneeName, u.PrincipalLoan, u.LoanRepaid, u.Status\nFROM dbo.UpdateLoan AS u\nLEFT JOIN dbo.Loanee AS l ON u.LoaneeNo = l.LoaneeNo\nWHERE LTRIM(RTRIM(ISNULL(u.Status,''))) = 'R' OR ISNULL(u.LoanRepaid,0) >= ISNULL(u.PrincipalLoan,0)\nORDER BY u.DisburseDate DESC;"
-  },
-  {
-    "question": "Show outstanding loan with member details",
-    "sql": "SELECT TOP 10 l.LoaneeNo, l.LoaneeName, lr.PrincipalLoan, lr.DueLoanInstallment + lr.DueInterestInstallment AS OutstandingLoan\nFROM dbo.Loanee l\nJOIN dbo.LoanRegister lr ON l.LoaneeNo = lr.LoaneeNo\nWHERE ISNULL(lr.DueLoanInstallment,0) + ISNULL(lr.DueInterestInstallment,0) > 0\nORDER BY OutstandingLoan DESC;"
-  },
-  {
-    "question": "SELECT      l.LoaneeNo,     l.LoaneeName,     SUM(ISNULL(lr.DueLoanInstallment,0) +          ISNULL(lr.DueInterestInstallment,0)) AS TotalDue FROM dbo.Loanee l JOIN dbo.LoanRegister lr      ON l.LoaneeNo = lr.LoaneeNo GROUP BY      l.LoaneeNo, l.LoaneeName HAVING      SUM(ISNULL(lr.DueLoanInstallment,0) +          ISNULL(lr.DueInterestInstallment,0)) > 0 ORDER BY TotalDue DESC;",
-    "sql": "SELECT TOP 100 dbo.Loanee.LoaneeNo, dbo.Loanee.LoaneeName, dbo.LoanRegister.PrincipalLoan, dbo.LoanRegister.DueLoanInstallment, dbo.LoanRegister.DueInterestInstallment\nFROM dbo.Loanee\nINNER JOIN dbo.LoanRegister ON dbo.Loanee.LoaneeNo = dbo.LoanRegister.LoaneeNo\nWHERE (ISNULL(dbo.LoanRegister.DueLoanInstallment, 0) > 0 OR ISNULL(dbo.LoanRegister.DueInterestInstallment, 0) > 0)\nORDER BY dbo.LoanRegister.InstallmentDate DESC"
-  },
-  {
-    "question": "dad",
-    "sql": "SELECT TOP 100 dbo.Loanee.LoaneeNo, dbo.Loanee.LoaneeName FROM dbo.Loanee;"
-  },
-  {
     "question": "Show top 10 loanees by highest loan amount",
     "sql": "SELECT TOP 10 dd.LoaneeNo, l.LoaneeName, dd.BranchCode, SUM(dd.PrincipalLoan) AS TotalDisbursed\nFROM dbo.DailyDisburse dd\nINNER JOIN dbo.Loanee l ON dd.LoaneeNo = l.LoaneeNo AND dd.BranchCode = l.BranchCode\nGROUP BY dd.LoaneeNo, l.LoaneeName, dd.BranchCode\nORDER BY TotalDisbursed DESC;"
   },

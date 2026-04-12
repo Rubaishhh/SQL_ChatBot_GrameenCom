@@ -10,6 +10,7 @@
     "ApplicationSettings",
     "AreaCode",
     "AreaDepostBookIssueRegister",
+    "AuditLoan",
     "BadDebt",
     "BalCertificate",
     "BasicLoan",
@@ -20,6 +21,9 @@
     "Center",
     "CenterChiefNameList",
     "CenterSummary",
+    "ConTenDropDeadLoanee",
+    "ContinuousDropOverdueLoanRegister",
+    "ContinuousDropOverdueLoanee",
     "ContractibleLoan2",
     "CreditVoucher",
     "CrossCheck",
@@ -119,8 +123,6 @@
     "ItemSavings",
     "ItemUnpaid",
     "Khatwary",
-    "LJ2016",
-    "LJ2020",
     "LoanApproval",
     "LoanApprovalWithoutInterestPaidCOVID19",
     "LoanCollSheet",
@@ -130,7 +132,6 @@
     "Loanee",
     "LoaneeAll",
     "LoaneeExpire",
-    "LockdownLoaneeDueAndRepaidApr21",
     "LogID",
     "LowestInst",
     "LowestInstall_1",
@@ -229,15 +230,10 @@
     "SummaryTransfer",
     "SuspendGPSInterestBackMar17",
     "SuspenseGPSActiveCOVID19Apr21",
-    "SuspenseGPSActiveCOVID19Aug21",
     "SuspenseGPSActiveCOVID19May21",
     "TrBroken",
     "TrSelection",
     "TrialBalance",
-    "UL2016",
-    "UL2020",
-    "UR2016",
-    "UR2020",
     "UnionParishad",
     "Upazila",
     "UpdateFlexibleLoanWeekPassed",
@@ -373,10 +369,10 @@
     "wpTotalDropLoanee",
     "wpTotalHolidayLoanee",
     "wpTotalLoanee",
-    "wpTotalMember"
-  ],
-  "overrides": {
-    "force_include": [],
-    "force_exclude": []
-  }
+    "wpTotalMember",
+    "zzBadLoanCollection",
+    "zzBadLoanData",
+    "zzBadLoaneeList",
+    "zzUpdateLoanBad"
+  ]
 }
